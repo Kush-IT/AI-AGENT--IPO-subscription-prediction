@@ -10,10 +10,11 @@ import { LoadingState } from '../components/LoadingState';
 import { ErrorState } from '../components/ErrorState';
 import { useIPOAnalysis } from '../hooks/useIPOAnalysis';
 
-import { useMarketOverview, useActiveOpenIPOs, useNext15DaysIPOs } from '../hooks/useIPOIntelligence';
+import { useMarketOverview, useActiveOpenIPOs, useNext15DaysIPOs, useLast15DaysIPOs } from '../hooks/useIPOIntelligence';
 import { MarketOverviewCards } from '../components/intelligence/MarketOverviewCards';
 import { ActiveOpenSection } from '../components/intelligence/ActiveOpenSection';
 import { Next15DaysSection } from '../components/intelligence/Next15DaysSection';
+import { Last15DaysSection } from '../components/intelligence/Last15DaysSection';
 import { IPOIntelligenceCharts } from '../components/intelligence/IPOIntelligenceCharts';
 import { IPODetailModal } from '../components/intelligence/IPODetailModal';
 
@@ -28,16 +29,18 @@ export const Dashboard: React.FC = () => {
   const { data: overview, isLoading: isOverviewLoading, refetch: refetchOverview, isRefetching: isOverviewRefetching } = useMarketOverview();
   const { data: activeIPOs = [], isLoading: isActiveLoading, refetch: refetchActive, isRefetching: isActiveRefetching } = useActiveOpenIPOs();
   const { data: nextIPOs = [], isLoading: isNextLoading, refetch: refetchNext, isRefetching: isNextRefetching } = useNext15DaysIPOs();
+  const { data: lastIPOs = [], isLoading: isLastLoading, refetch: refetchLast, isRefetching: isLastRefetching } = useLast15DaysIPOs();
 
   const handleRefreshData = async () => {
     await Promise.all([
       refetchOverview(),
       refetchActive(),
       refetchNext(),
+      refetchLast(),
     ]);
   };
 
-  const isRefreshing = isOverviewRefetching || isActiveRefetching || isNextRefetching;
+  const isRefreshing = isOverviewRefetching || isActiveRefetching || isNextRefetching || isLastRefetching;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
@@ -236,8 +239,19 @@ export const Dashboard: React.FC = () => {
             </div>
           )}
 
+          {/* Last 15 Days: Historical Performance & Outcomes */}
+          {(lastIPOs.length > 0 || isLastLoading) && (
+            <div style={{ marginBottom: '2rem' }}>
+              <Last15DaysSection
+                ipos={lastIPOs}
+                isLoading={isLastLoading}
+                onSelectIPO={(id) => setSelectedIpoId(id)}
+              />
+            </div>
+          )}
+
           {/* Charts */}
-          <IPOIntelligenceCharts upcoming={nextIPOs} past={[]} active={activeIPOs} />
+          <IPOIntelligenceCharts upcoming={nextIPOs} past={lastIPOs} active={activeIPOs} />
 
           {/* Deep-Dive Modal */}
           <IPODetailModal ipoId={selectedIpoId} onClose={() => setSelectedIpoId(null)} />

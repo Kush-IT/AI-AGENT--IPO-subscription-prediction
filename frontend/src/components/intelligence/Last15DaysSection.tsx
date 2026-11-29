@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, Info, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, ShieldCheck } from 'lucide-react';
 import { PastIPOResultData } from '../../api/types';
 
 interface Last15DaysSectionProps {
@@ -18,12 +18,7 @@ export const Last15DaysSection: React.FC<Last15DaysSectionProps> = ({ ipos, isLo
   }
 
   if (!ipos || ipos.length === 0) {
-    return (
-      <div className="card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-        <Info size={28} style={{ margin: '0 auto 0.5rem auto', color: '#0284c7' }} />
-        <p>No Indian Mainboard IPOs closed or listed in the trailing 15-day window.</p>
-      </div>
-    );
+    return null;
   }
 
   return (

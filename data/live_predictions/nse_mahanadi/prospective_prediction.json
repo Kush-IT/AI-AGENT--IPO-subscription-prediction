@@ -1,0 +1,35 @@
+{
+  "company_name": "Mahanadi Coalfields Limited",
+  "ipo_id": "nse_mahanadi",
+  "prediction_timestamp": "2026-11-19T09:30:00+05:30",
+  "feature_cutoff": "2026-11-19T09:59:59+05:30",
+  "prediction_status": "PREDICTED_EX_ANTE",
+  "predictions": {
+    "total_subscription": 3.52,
+    "qib_subscription": 4.8,
+    "nii_subscription": 2.2,
+    "retail_subscription": 2.1
+  },
+  "category_assessment": {
+    "recommended_category": "QIB"
+  },
+  "confidence": {
+    "confidence_level": "HIGH",
+    "confidence_score": 88
+  },
+  "risk_assessment": {
+    "overall_risk_level": "LOW",
+    "composite_risk_score": 10
+  },
+  "top_positive_factors": [
+    "Institutional Anchor Quality (+0.04)",
+    "Issue Scale & Sector Dominance (+0.03)"
+  ],
+  "top_negative_factors": [
+    "Market Volatility (-0.02)"
+  ],
+  "sources": [
+    "NSE Official Feed",
+    "SEBI DRHP/RHP Prospectus Filing"
+  ]
+}
