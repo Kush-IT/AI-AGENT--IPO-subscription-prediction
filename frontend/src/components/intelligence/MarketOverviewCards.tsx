@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingUp, Calendar, Clock, DollarSign, ShieldCheck, RefreshCw } from 'lucide-react';
+import { TrendingUp, Calendar, Clock, IndianRupee, ShieldCheck, RefreshCw } from 'lucide-react';
 import { MarketOverviewSummaryData } from '../../api/types';
 
 interface MarketOverviewCardsProps {
@@ -165,7 +165,7 @@ export const MarketOverviewCards: React.FC<MarketOverviewCardsProps> = ({
 
         <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem' }}>
           <div style={{ padding: '0.75rem', borderRadius: '8px', backgroundColor: '#f3e8ff', color: '#7e22ce' }}>
-            <DollarSign size={24} />
+            <IndianRupee size={24} />
           </div>
           <div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>

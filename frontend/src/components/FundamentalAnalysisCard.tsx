@@ -1,13 +1,10 @@
 import React from 'react';
 import { 
-  ShieldCheck, 
-  TrendingUp, 
   Award, 
   AlertTriangle, 
   CheckCircle2, 
   Compass, 
   Clock, 
-  PieChart, 
   Scale 
 } from 'lucide-react';
 import { FundamentalAnalysisData } from '../api/types';
