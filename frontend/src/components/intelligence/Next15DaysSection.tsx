@@ -1,14 +1,14 @@
 import React from 'react';
-import { Sparkles, Info, ExternalLink, Award } from 'lucide-react';
+import { Sparkles, Info, Award } from 'lucide-react';
 import { UpcomingIPOForecastData } from '../../api/types';
 
 interface Next15DaysSectionProps {
   ipos: UpcomingIPOForecastData[];
   isLoading: boolean;
-  onSelectIPO: (ipoId: string) => void;
+  onSelectIPO?: (ipoId: string) => void;
 }
 
-export const Next15DaysSection: React.FC<Next15DaysSectionProps> = ({ ipos, isLoading, onSelectIPO }) => {
+export const Next15DaysSection: React.FC<Next15DaysSectionProps> = ({ ipos, isLoading }) => {
   if (isLoading) {
     return (
       <div className="card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
@@ -218,14 +218,6 @@ export const Next15DaysSection: React.FC<Next15DaysSectionProps> = ({ ipos, isLo
                     Model Validation: <strong>R² = 0.67</strong> • <strong>Test MAE = 17.4x</strong>
                   </div>
                 </div>
-
-                <button
-                  className="btn btn-secondary"
-                  style={{ fontSize: '0.75rem', padding: '0.35rem 0.75rem' }}
-                  onClick={() => onSelectIPO(ipo.ipo_id)}
-                >
-                  Deep-Dive SHAP <ExternalLink size={11} style={{ marginLeft: '0.2rem' }} />
-                </button>
               </div>
             </div>
           );

@@ -151,11 +151,11 @@ describe('Live 15-Day IPO Intelligence & Forecasting Unit Tests', () => {
     // 4. MUST contain unavailable prediction fallback message
     expect(next15DaysCode).toContain('Prediction unavailable — no valid ex-ante model prediction recorded.');
 
-    // 5. MUST preserve live subscription tally, GMP, implied listing, and deep-dive button
+    // 5. MUST preserve live subscription tally, GMP, and implied listing
     expect(next15DaysCode).toContain('LIVE SUBSCRIPTION TALLY (NSE)');
     expect(next15DaysCode).toContain('Current Indicative GMP');
     expect(next15DaysCode).toContain('GMP-Implied Listing');
-    expect(next15DaysCode).toContain('Deep-Dive SHAP');
+    expect(next15DaysCode).not.toContain('Deep-Dive SHAP');
   }, 30000);
 
   it('verifies navigation header links to /model-prediction with label "Model & Prediction"', async () => {
