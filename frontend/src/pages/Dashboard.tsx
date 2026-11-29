@@ -226,13 +226,15 @@ export const Dashboard: React.FC = () => {
           )}
 
           {/* Next 15 Days: Upcoming IPO Forecasts */}
-          <div style={{ marginBottom: '2rem' }}>
-            <Next15DaysSection
-              ipos={nextIPOs}
-              isLoading={isNextLoading}
-              onSelectIPO={(id) => setSelectedIpoId(id)}
-            />
-          </div>
+          {(nextIPOs.length > 0 || isNextLoading) && (
+            <div style={{ marginBottom: '2rem' }}>
+              <Next15DaysSection
+                ipos={nextIPOs}
+                isLoading={isNextLoading}
+                onSelectIPO={(id) => setSelectedIpoId(id)}
+              />
+            </div>
+          )}
 
           {/* Charts */}
           <IPOIntelligenceCharts upcoming={nextIPOs} past={[]} active={activeIPOs} />

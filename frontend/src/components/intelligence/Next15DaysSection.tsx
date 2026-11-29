@@ -18,12 +18,7 @@ export const Next15DaysSection: React.FC<Next15DaysSectionProps> = ({ ipos, isLo
   }
 
   if (!ipos || ipos.length === 0) {
-    return (
-      <div className="card" style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-        <Info size={28} style={{ margin: '0 auto 0.5rem auto', color: '#0284c7' }} />
-        <p>No Indian Mainboard IPOs scheduled to open in the upcoming 15-day window.</p>
-      </div>
-    );
+    return null;
   }
 
   return (
