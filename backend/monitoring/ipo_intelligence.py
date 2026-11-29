@@ -969,6 +969,22 @@ def _build_ipo_forecast_card(
                 pred_sub = None
                 pred_status = "EX_ANTE_CUTOFF_PASSED_NO_SNAPSHOT"
 
+    # Fundamental Analysis for Long-Term Holding
+    fund_analysis = None
+    try:
+        from backend.agents.fundamental_agent import compute_fundamental_analysis
+        fund_features = dict(item)
+        if (ipo_dir / "feature_snapshot.json").exists():
+            try:
+                with open(ipo_dir / "feature_snapshot.json", "r", encoding="utf-8") as f:
+                    snap_data = json.load(f)
+                    fund_features.update(snap_data.get("features", {}))
+            except Exception:
+                pass
+        fund_analysis = compute_fundamental_analysis(fund_features)
+    except Exception as fe:
+        logger.warning(f"Could not compute fundamental analysis for {comp_name}: {fe}")
+
     return UpcomingIPOForecast(
         ipo_id=slug_id,
         company_name=comp_name,
@@ -999,6 +1015,7 @@ def _build_ipo_forecast_card(
         top_positive_factors=pos_factors,
         top_negative_factors=neg_factors,
         prediction_status=pred_status,
+        fundamental_analysis=fund_analysis,
         data_sources=data_sources,
     )
 
@@ -1208,6 +1225,7 @@ def get_ipo_deep_dive(ipo_id: str) -> IPODeepDiveResponse:
             timeline=timeline,
             forecast=forecast_card,
             past_result=None,
+            fundamental_analysis=forecast_card.fundamental_analysis if forecast_card else None,
             feature_snapshot=live_feat_snap,
             source_provenance=provenance_list,
         )
@@ -1277,11 +1295,22 @@ def get_ipo_deep_dive(ipo_id: str) -> IPODeepDiveResponse:
         {"field": "Closing Allotment & Subscriptions", "source": "NSE Public Issue Bid Details Feed", "url": "https://www.nseindia.com", "confidence": "AUTHORITATIVE"},
     ]
 
+    fund_analysis = None
+    try:
+        from backend.agents.fundamental_agent import compute_fundamental_analysis
+        fund_features = dict(row_dict)
+        if feature_snap and isinstance(feature_snap, dict):
+            fund_features.update(feature_snap.get("features", {}))
+        fund_analysis = compute_fundamental_analysis(fund_features)
+    except Exception as fe:
+        logger.warning(f"Could not compute deep dive fundamental analysis for {comp_name}: {fe}")
+
     return IPODeepDiveResponse(
         card=card,
         timeline=timeline,
         forecast=None,
         past_result=None,
+        fundamental_analysis=fund_analysis,
         feature_snapshot=feature_snap,
         source_provenance=provenance_list,
     )

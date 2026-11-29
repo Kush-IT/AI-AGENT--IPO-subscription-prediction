@@ -127,6 +127,47 @@ export interface RiskAssessmentData {
   total_risk_factors_count: number;
 }
 
+export interface FundamentalScorecardData {
+  profitability_score: number;
+  solvency_score: number;
+  growth_score: number;
+  valuation_score: number;
+  total_fundamental_score: number;
+  piotroski_f_score: number;
+  max_score: number;
+}
+
+export interface FundamentalVerdictData {
+  verdict: string;
+  verdict_label: string;
+  investment_horizon: string;
+  short_term_vs_long_term_summary: string;
+  strengths: string[];
+  risks: string[];
+}
+
+export interface FundamentalAnalysisData {
+  scorecard: FundamentalScorecardData;
+  verdict: FundamentalVerdictData;
+  key_metrics: {
+    revenue_cagr_3yr?: number;
+    pat_cagr_3yr?: number;
+    ebitda_margin_pct?: number;
+    roe_pct?: number;
+    roce_pct?: number;
+    debt_equity_ratio?: number;
+    cfo_pat_ratio?: number;
+    pe_ratio?: number;
+    industry_pe?: number;
+    valuation_discount_pct?: number;
+    fresh_issue_percentage?: number;
+    ofs_percentage?: number;
+    [key: string]: any;
+  };
+  moat_assessment: string;
+  proceeds_utilization_quality: string;
+}
+
 export interface TemporalRejection {
   field: string;
   observed_at: string;
@@ -219,6 +260,7 @@ export interface IPOAnalysisResponse {
   top_negative_factors: SHAPContributor[];
   grouped_driver_impacts: Record<string, GroupedDriverImpact>;
   risk_assessment: RiskAssessmentData;
+  fundamental_analysis?: FundamentalAnalysisData;
   data_quality: DataQualityData;
   temporal_validation: TemporalValidationData;
   model_information: ModelInformationData;
@@ -501,6 +543,7 @@ export interface UpcomingIPOForecastData extends IPOIntelligenceCardData {
   top_positive_factors?: Array<{ feature_name: string; shap_value: number }>;
   top_negative_factors?: Array<{ feature_name: string; shap_value: number }>;
   prediction_status: string;
+  fundamental_analysis?: FundamentalAnalysisData | null;
   data_sources?: Array<{ field: string; source: string; observed_at: string; status: string }>;
   live_subscription_multiple?: number | null;
   exchange_status?: string;
@@ -538,6 +581,7 @@ export interface IPODeepDiveResponseData {
   timeline: Array<{ milestone: string; timestamp: string; status: string }>;
   forecast?: UpcomingIPOForecastData | null;
   past_result?: PastIPOResultData | null;
+  fundamental_analysis?: FundamentalAnalysisData | null;
   feature_snapshot?: Record<string, any> | null;
   source_provenance: Array<{ field: string; source: string; url: string; confidence: string }>;
 }

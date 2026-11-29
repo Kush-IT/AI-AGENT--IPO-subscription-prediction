@@ -13,6 +13,7 @@ from backend.agents.prediction_agent import prediction_node
 from backend.agents.shap_agent import shap_explanation_node
 from backend.agents.category_agent import category_analysis_node
 from backend.agents.risk_agent import risk_analysis_node
+from backend.agents.fundamental_agent import fundamental_analysis_node
 from backend.agents.report_agent import report_generation_node
 
 
@@ -37,6 +38,7 @@ def build_ipo_agent_graph():
     builder.add_node("explain", shap_explanation_node)
     builder.add_node("analyze_categories", category_analysis_node)
     builder.add_node("assess_risk", risk_analysis_node)
+    builder.add_node("analyze_fundamentals", fundamental_analysis_node)
     builder.add_node("generate_report", report_generation_node)
     
     # 2. Wire Graph Edges
@@ -57,7 +59,8 @@ def build_ipo_agent_graph():
     builder.add_edge("predict", "explain")
     builder.add_edge("explain", "analyze_categories")
     builder.add_edge("analyze_categories", "assess_risk")
-    builder.add_edge("assess_risk", "generate_report")
+    builder.add_edge("assess_risk", "analyze_fundamentals")
+    builder.add_edge("analyze_fundamentals", "generate_report")
     builder.add_edge("generate_report", END)
     
     return builder.compile()
@@ -88,6 +91,7 @@ def run_ipo_analysis(ipo_input: Dict[str, Any]) -> Dict[str, Any]:
         "category_assessment": {},
         "risk_assessment": {},
         "confidence": {},
+        "fundamental_analysis": {},
         "final_report": {},
         "errors": [],
         "warnings": [],

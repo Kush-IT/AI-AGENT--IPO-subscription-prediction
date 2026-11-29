@@ -75,10 +75,11 @@ class IPOAnalysisResponse(BaseModel):
     model_information: Dict[str, Any]
     sources: List[Dict[str, Any]]
     feature_provenance: Dict[str, Any]
+    fundamental_analysis: Optional[Dict[str, Any]]
     disclaimer: str
 
 
-class IPOState(TypedDict):
+class IPOState(TypedDict, total=False):
     """LangGraph internal state dict flowing across agent nodes."""
     ipo_input: Dict[str, Any]
     validated_data: Dict[str, Any]
@@ -91,6 +92,7 @@ class IPOState(TypedDict):
     shap_explanations: Dict[str, Any]
     category_assessment: Dict[str, Any]
     risk_assessment: Dict[str, Any]
+    fundamental_analysis: Dict[str, Any]
     confidence: Dict[str, Any]
     final_report: Dict[str, Any]
     errors: List[str]

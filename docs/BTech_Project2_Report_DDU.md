@@ -476,6 +476,20 @@ To synthesize raw numerical predictions into actionable financial insights, the 
 
 ---
 
+## 2.6 Fundamental Analysis and Dual-Horizon Investment Theory
+
+Initial Public Offerings inherently present a **dual-horizon investment dilemma**:
+1. **Short-Term Listing Pop Horizon (T to T+3 Days)**: Governed predominantly by institutional demand cascades, retail sentiment, grey market premiums (GMP), and temporary liquidity shortages.
+2. **Long-Term Holding Horizon (1 to 3+ Years)**: Governed strictly by fundamental business economics—capital allocation efficiency (ROCE, ROE), balance sheet leverage ($D/E$), cash flow generation ($CFO/PAT$), scalable revenue/earnings compounding ($CAGR$), and valuation margin of safety.
+
+Empirical studies in financial econometrics demonstrate that many high-oversubscription IPOs experience post-listing underperformance due to aggressive promoter pricing or unsustainable pre-IPO earnings management. To protect market participants, our architecture couples short-term quantitative subscription forecasting with a dedicated **100-Point Fundamental Health Scorecard** and an **Estimated Piotroski F-Score Proxy** ($0-9$), formulating a clear dual-horizon advisory verdict:
+* **Strong Long-Term Buy**: Superior return on capital, pristine balance sheet, and robust cash generation justify multi-year compounding.
+* **Moderate Long-Term Hold**: Stable core franchise with moderate leverage suitable for phased equity accumulation.
+* **Subscribe for Listing Gains Only**: High short-term demand and grey-market premium indicate strong listing-day gains, but stretched multi-year valuations warrant full or partial profit booking upon exchange debut.
+* **Avoid for Long-Term**: Excessive leverage, negative cash conversion, or extreme valuation multiples present unfavorable multi-year risk-reward.
+
+---
+
 \newpage
 
 # CHAPTER 3: REVIEW OF LITERATURE
@@ -733,7 +747,7 @@ The agentic framework is implemented as an immutable state machine where special
                   │    - Computes TreeSHAP values │
                   └──────────────┬────────────────┘
                                  │
-                                 ▼
+                                  ▼
                   ┌───────────────────────────────┐
                   │ 3. Category Allocation Agent  │
                   │    - Compares QIB, NII, Retail│
@@ -749,7 +763,15 @@ The agentic framework is implemented as an immutable state machine where special
                                  │
                                  ▼
                   ┌───────────────────────────────┐
-                  │ 5. Decision Orchestrator      │
+                  │ 5. Fundamental Analysis Agent │
+                  │    - 100-Pt 4-Pillar Model    │
+                  │    - Piotroski F-Score Proxy  │
+                  │    - Long-Term Holding Verdict│
+                  └──────────────┬────────────────┘
+                                 │
+                                 ▼
+                  ┌───────────────────────────────┐
+                  │ 6. Decision Orchestrator      │
                   │    - Emits structured JSON    │
                   │    - Attaches provenance logs │
                   └───────────────────────────────┘
@@ -760,6 +782,18 @@ The agentic framework is implemented as an immutable state machine where special
 * **Composite Risk Score Formulation**:
   $$\text{Risk Score} = 10 \cdot \mathbb{I}(D/E > 1.5) + 15 \cdot \mathbb{I}(\text{Valuation Discount} < -20\%) + 15 \cdot \mathbb{I}(\text{VIX} > 22) + 10 \cdot \mathbb{I}(\text{GMP} \le 0)$$
   Classified as **LOW** ($0–15$), **MEDIUM** ($16–30$), or **HIGH** ($>30$).
+* **100-Point Fundamental Health Scorecard & Piotroski F-Score**:
+  The Fundamental Analysis Agent evaluates 4 orthogonal pillars (25 points each = 100 total):
+  1. *Profitability & Capital Efficiency (25 pts)*: ROCE ($\ge 20\% \to 8$ pts), ROE ($\ge 18\% \to 7$ pts), EBITDA Margin ($\ge 20\% \to 5$ pts), and Cash Conversion Quality ($CFO/PAT \ge 1.0 \to 5$ pts).
+  2. *Solvency & Balance Sheet Health (25 pts)*: Debt-to-Equity ($D/E \le 0.3 \to 13$ pts) plus an estimated 9-factor Piotroski F-Score proxy scaled to 12 pts ($\frac{\text{F-Score}}{9} \times 12$).
+  3. *Growth Track Record & Scale (25 pts)*: 3-Year Revenue CAGR ($\ge 25\% \to 10$ pts), 3-Year PAT CAGR ($\ge 30\% \to 10$ pts), and Revenue Scale ($\ge 1,500$ Cr $\to 5$ pts).
+  4. *Valuation & Margin of Safety (25 pts)*: P/E Discount vs Industry Benchmark ($\ge 25\% \to 12$ pts), Fresh Issue Percentage ($\ge 70\% \to 8$ pts for productive capital allocation), and Price-to-Book ($P/B \le 3.0 \to 5$ pts).
+  
+  The agent then synthesizes the 100-point score with the short-term model predictions to issue a **Dual-Horizon Investment Verdict**:
+  * $\text{Score} \ge 70 \land D/E \le 0.8 \implies \mathbf{STRONG\_LONG\_TERM\_BUY}$
+  * $52 \le \text{Score} < 70 \implies \mathbf{MODERATE\_LONG\_TERM\_HOLD}$
+  * $40 \le \text{Score} < 52 \implies \mathbf{SUBSCRIBE\_FOR\_LISTING\_GAINS\_ONLY}$
+  * $\text{Score} < 40 \implies \mathbf{AVOID\_FOR\_LONG\_TERM}$
 
 ---
 

@@ -5,6 +5,7 @@ import { IPOForm } from '../components/IPOForm';
 import { PredictionCards } from '../components/PredictionCards';
 import { CategoryAssessment } from '../components/CategoryAssessment';
 import { ConfidenceCard } from '../components/ConfidenceCard';
+import { FundamentalAnalysisCard } from '../components/FundamentalAnalysisCard';
 import { LoadingState } from '../components/LoadingState';
 import { ErrorState } from '../components/ErrorState';
 import { useIPOAnalysis } from '../hooks/useIPOAnalysis';
@@ -292,6 +293,11 @@ export const Dashboard: React.FC = () => {
                   <CategoryAssessment assessment={data.category_assessment} />
                   <ConfidenceCard confidence={data.confidence} />
                 </div>
+
+                {/* 3. Fundamental Analysis for Long-Term Holding */}
+                {data.fundamental_analysis && (
+                  <FundamentalAnalysisCard data={data.fundamental_analysis} />
+                )}
               </div>
             )}
 

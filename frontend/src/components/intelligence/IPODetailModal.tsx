@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, ShieldCheck, CheckCircle2, Clock, ExternalLink, Database } from 'lucide-react';
 import { useIPODeepDive } from '../../hooks/useIPOIntelligence';
+import { FundamentalAnalysisCard } from '../FundamentalAnalysisCard';
 
 interface IPODetailModalProps {
   ipoId: string | null;
@@ -106,7 +107,15 @@ export const IPODetailModal: React.FC<IPODetailModalProps> = ({ ipoId, onClose }
               </div>
             </div>
 
-            {/* 2. Chronological Lifecycle Timeline */}
+            {/* 2. Long-Term Fundamental Scorecard & Holding Verdict */}
+            {(data.fundamental_analysis || data.forecast?.fundamental_analysis) && (
+              <FundamentalAnalysisCard 
+                data={data.fundamental_analysis || data.forecast?.fundamental_analysis} 
+                compact={false}
+              />
+            )}
+
+            {/* 3. Chronological Lifecycle Timeline */}
             <div>
               <h4 style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                 <Clock size={15} color="#b45309" /> Ex-Ante Lifecycle Milestones

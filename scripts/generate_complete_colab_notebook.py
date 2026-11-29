@@ -578,12 +578,109 @@ print("[SUCCESS] Production models fully retrained and serialized to models/ dir
 """))
 
     # 8. Interactive RHP Upload & Prediction Function
-    cells.append(make_md("""## 🔮 Step 7: Interactive RHP/DRHP File Upload & Prediction
-Upload an **RHP/DRHP PDF file** from your computer to run the automated AI prediction pipeline.
+    cells.append(make_md("""## 🔮 Step 7: Interactive RHP/DRHP File Upload, Multi-Target Prediction & Long-Term Fundamental Scorecard
+Upload an **RHP/DRHP PDF file** from your computer to run the automated AI prediction pipeline and multi-year fundamental evaluation.
 """))
 
-    cells.append(make_code("""def predict_rhp(prospectus_input, company_name=None, gmp_inr=None, market_trend="BULLISH"):
-    \"\"\"Predicts multi-target subscriptions directly from an RHP document or text.\"\"\"
+    cells.append(make_code("""def compute_colab_fundamental_analysis(raw_features):
+    \"\"\"Computes 100-point fundamental scorecard and dual-horizon long-term holding verdict.\"\"\"
+    def _sf(val, default):
+        try:
+            return float(val) if val is not None else default
+        except:
+            return default
+
+    rev_cr = _sf(raw_features.get("revenue_latest_cr"), 500.0)
+    pat_cr = _sf(raw_features.get("pat_latest_cr"), 45.0)
+    cfo_cr = _sf(raw_features.get("operating_cash_flow_cr"), 38.0)
+    ebitda_margin = _sf(raw_features.get("ebitda_margin_pct"), 14.0)
+    rev_cagr = _sf(raw_features.get("revenue_cagr_3yr"), 16.0)
+    pat_cagr = _sf(raw_features.get("pat_cagr_3yr"), 18.0)
+    roe = _sf(raw_features.get("roe_pct"), 15.0)
+    roce = _sf(raw_features.get("roce_pct"), 17.0)
+    debt_equity = _sf(raw_features.get("debt_equity_ratio"), 0.55)
+    pe = _sf(raw_features.get("pe_ratio"), 26.0)
+    ind_pe = _sf(raw_features.get("industry_pe"), 32.0)
+    pb = _sf(raw_features.get("pb_ratio"), 3.5)
+    fresh_pct = _sf(raw_features.get("fresh_issue_percentage"), 60.0)
+    ofs_pct = _sf(raw_features.get("ofs_percentage"), 40.0)
+
+    # 1. Profitability (25 pts)
+    p_sc = 8.0 if roce >= 20 else 6.5 if roce >= 15 else 4.5 if roce >= 10 else 2.0 if roce > 0 else 0
+    p_sc += 7.0 if roe >= 18 else 5.5 if roe >= 12 else 3.5 if roe >= 8 else 1.5 if roe > 0 else 0
+    p_sc += 5.0 if ebitda_margin >= 20 else 4.0 if ebitda_margin >= 12 else 2.5 if ebitda_margin >= 6 else 1.0 if ebitda_margin > 0 else 0
+    cfo_pat = round(cfo_cr / pat_cr, 2) if pat_cr > 0 else 0.0
+    p_sc += 5.0 if cfo_pat >= 1.0 else 3.8 if cfo_pat >= 0.7 else 2.0 if cfo_pat >= 0.3 else 1.0 if cfo_pat > 0 else 0
+    p_sc = round(min(25.0, p_sc), 1)
+
+    # 2. Solvency (25 pts)
+    s_sc = 13.0 if debt_equity <= 0.3 else 10.5 if debt_equity <= 0.7 else 7.0 if debt_equity <= 1.2 else 3.0 if debt_equity <= 2.0 else 0
+    f_sc = 0
+    if pat_cr > 0: f_sc += 1
+    if cfo_cr > 0: f_sc += 1
+    if cfo_cr > pat_cr: f_sc += 1
+    if (pat_cr / max(rev_cr, 1.0)) > 0.06: f_sc += 1
+    if debt_equity < 1.0: f_sc += 1
+    if ebitda_margin > 12.0: f_sc += 1
+    if rev_cagr > 12.0: f_sc += 1
+    if fresh_pct >= 40.0: f_sc += 1
+    if roce > 12.0: f_sc += 1
+    s_sc += round((f_sc / 9.0) * 12.0, 1)
+    s_sc = round(min(25.0, s_sc), 1)
+
+    # 3. Growth (25 pts)
+    g_sc = 10.0 if rev_cagr >= 25 else 8.0 if rev_cagr >= 15 else 5.0 if rev_cagr >= 8 else 2.0 if rev_cagr > 0 else 0
+    g_sc += 10.0 if pat_cagr >= 30 else 8.0 if pat_cagr >= 18 else 5.0 if pat_cagr >= 10 else 2.0 if pat_cagr > 0 else 0
+    g_sc += 5.0 if rev_cr >= 1500 else 3.5 if rev_cr >= 500 else 2.0 if rev_cr >= 150 else 1.0
+    g_sc = round(min(25.0, g_sc), 1)
+
+    # 4. Valuation (25 pts)
+    disc = round(((ind_pe - pe) / ind_pe) * 100.0, 1) if ind_pe > 0 else 0.0
+    v_sc = 12.0 if disc >= 25 else 9.5 if disc >= 10 else 6.5 if disc >= -10 else 3.0 if disc >= -30 else 0
+    v_sc += 8.0 if fresh_pct >= 70 else 6.0 if fresh_pct >= 40 else 3.5 if fresh_pct >= 20 else 1.5
+    v_sc += 5.0 if pb <= 3.0 else 3.5 if pb <= 6.0 else 2.0 if pb <= 10.0 else 0.5
+    v_sc = round(min(25.0, v_sc), 1)
+
+    tot = round(p_sc + s_sc + g_sc + v_sc, 1)
+
+    if tot >= 70.0 and debt_equity <= 0.8:
+        v_code = "STRONG_LONG_TERM_BUY"
+        v_lbl = "Strong Long-Term Buy (1-3+ Yrs)"
+        v_sum = "Superior capital efficiency, pristine balance sheet, and fair valuation margin support compounding."
+    elif tot >= 52.0:
+        v_code = "MODERATE_LONG_TERM_HOLD"
+        v_lbl = "Moderate Long-Term Hold"
+        v_sum = "Sound core business with acceptable leverage; suitable for medium to long-term allocation."
+    elif tot >= 40.0:
+        v_code = "SUBSCRIBE_FOR_LISTING_GAINS_ONLY"
+        v_lbl = "Subscribe for Listing Gains Only"
+        v_sum = "Favorable short-term bidding momentum, but average multi-year fundamentals advise booking listing gains."
+    else:
+        v_code = "AVOID_FOR_LONG_TERM"
+        v_lbl = "Avoid for Long-Term"
+        v_sum = "High leverage, stretched valuation, or poor cash conversion suggest elevated long-term risk."
+
+    return {
+        "scorecard": {
+            "profitability_score": p_sc, "solvency_score": s_sc, "growth_score": g_sc,
+            "valuation_score": v_sc, "total_fundamental_score": tot, "piotroski_f_score": f_sc, "max_score": 100
+        },
+        "verdict": {
+            "verdict": v_code, "verdict_label": v_lbl, "investment_horizon": "1-3+ Years",
+            "short_term_vs_long_term_summary": v_sum,
+            "strengths": [f"ROCE: {roce}% | ROE: {roe}%", f"3Y PAT CAGR: {pat_cagr}%", f"D/E: {debt_equity}"],
+            "risks": [f"P/E: {pe}x vs Ind: {ind_pe}x", f"Fresh Issue: {fresh_pct}%"]
+        },
+        "key_metrics": {
+            "roce_pct": roce, "roe_pct": roe, "debt_equity_ratio": debt_equity,
+            "revenue_cagr_3yr": rev_cagr, "pat_cagr_3yr": pat_cagr, "pe_ratio": pe, "industry_pe": ind_pe
+        },
+        "moat_assessment": "STRONG_ECONOMIC_MOAT" if roce >= 18 and ebitda_margin >= 18 else "MODERATE_COMPETITIVE_ADVANTAGE",
+        "proceeds_utilization_quality": "GROWTH_ORIENTED" if fresh_pct >= 50 else "SHAREHOLDER_EXIT_DOMINATED"
+    }
+
+def predict_rhp(prospectus_input, company_name=None, gmp_inr=None, market_trend="BULLISH"):
+    \"\"\"Predicts multi-target subscriptions and fundamental health directly from an RHP document or text.\"\"\"
     raw_dict = RHPExtractor.parse_prospectus(prospectus_input, company_name=company_name)
     if gmp_inr is not None:
         raw_dict["gmp_in_inr"] = gmp_inr
@@ -608,6 +705,8 @@ Upload an **RHP/DRHP PDF file** from your computer to run the automated AI predi
     top_pos = sorted([(feat_names[i], sh_vals[i]) for i in range(len(sh_vals)) if sh_vals[i] > 0], key=lambda x: x[1], reverse=True)[:3]
     top_neg = sorted([(feat_names[i], sh_vals[i]) for i in range(len(sh_vals)) if sh_vals[i] < 0], key=lambda x: x[1])[:3]
 
+    fund_res = compute_colab_fundamental_analysis(raw_dict)
+
     return {
         "company_name": raw_dict["company_name"],
         "sector": raw_dict["sector"],
@@ -615,6 +714,9 @@ Upload an **RHP/DRHP PDF file** from your computer to run the automated AI predi
         "issue_size_cr": raw_dict["issue_size_in_crore"],
         "predictions": {"Total": f"{p_tot}x", "QIB": f"{p_qib}x", "NII": f"{p_nii}x", "Retail": f"{p_ret}x"},
         "recommended_category": edge,
+        "fundamental_score": f"{fund_res['scorecard']['total_fundamental_score']} / 100",
+        "long_term_verdict": fund_res['verdict']['verdict_label'],
+        "fundamental_analysis": fund_res,
         "top_positive_drivers": [f"{f[0]} (+{round(f[1], 3)})" for f in top_pos],
         "top_negative_drivers": [f"{f[0]} ({round(f[1], 3)})" for f in top_neg]
     }
@@ -758,6 +860,7 @@ for item in ALL_ACTIVE_AND_UPCOMING_IPOS:
             "retail_subscription": float(pred_res["predictions"]["Retail"].replace("x", "")),
         },
         "category_assessment": {"recommended_category": pred_res["recommended_category"]},
+        "fundamental_analysis": pred_res.get("fundamental_analysis"),
         "top_positive_factors": pred_res["top_positive_drivers"],
         "top_negative_factors": pred_res["top_negative_drivers"]
     }
@@ -783,6 +886,8 @@ for item in ALL_ACTIVE_AND_UPCOMING_IPOS:
         "Predicted NII": pred_res["predictions"]["NII"],
         "Predicted Retail": pred_res["predictions"]["Retail"],
         "Edge Category": pred_res["recommended_category"],
+        "Long-Term Score": pred_res["fundamental_score"],
+        "Long-Term Verdict": pred_res["long_term_verdict"],
     })
 
 # Write consolidated all_ipo_predictions.json to both export roots

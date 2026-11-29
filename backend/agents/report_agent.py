@@ -19,6 +19,7 @@ def report_generation_node(state: IPOState) -> Dict[str, Any]:
     cat_assess = state.get("category_assessment", {})
     risk_assess = state.get("risk_assessment", {})
     conf = state.get("confidence", {})
+    fund_assess = state.get("fundamental_analysis", {})
     dq = state.get("data_quality", {})
     provenance = state.get("feature_provenance", {})
     temporal_rejections = state.get("temporal_rejections", [])
@@ -80,6 +81,7 @@ def report_generation_node(state: IPOState) -> Dict[str, Any]:
         "top_negative_factors": top_neg,
         "grouped_driver_impacts": grouped_drivers,
         "risk_assessment": risk_assess,
+        "fundamental_analysis": fund_assess,
         "data_quality": dq,
         "temporal_validation": {
             "status": "EX_ANTE_COMPLIANT" if len(temporal_rejections) == 0 else "PARTIAL_REJECTIONS",

@@ -105,6 +105,36 @@ class RiskAssessment(BaseModel):
     total_risk_factors_count: int = Field(..., description="Count of identified risk factors", example=0)
 
 
+class FundamentalScorecard(BaseModel):
+    """100-point fundamental health and balance sheet scorecard."""
+    profitability_score: float = Field(..., description="Profitability & Returns score (0-25)")
+    solvency_score: float = Field(..., description="Balance Sheet Health & Solvency score (0-25)")
+    growth_score: float = Field(..., description="Growth & Business Scale score (0-25)")
+    valuation_score: float = Field(..., description="Valuation & Margin of Safety score (0-25)")
+    total_fundamental_score: float = Field(..., description="Overall Fundamental Score (0-100)")
+    piotroski_f_score: int = Field(..., description="Estimated Piotroski F-Score (0-9)")
+    max_score: int = Field(100, description="Maximum possible score")
+
+
+class FundamentalVerdict(BaseModel):
+    """Long-term investment horizon advisory verdict."""
+    verdict: str = Field(..., description="Long term verdict code")
+    verdict_label: str = Field(..., description="Human-readable verdict label")
+    investment_horizon: str = Field("1-3+ Years", description="Recommended investment horizon")
+    short_term_vs_long_term_summary: str = Field(..., description="Dual-horizon investment perspective")
+    strengths: List[str] = Field(default_factory=list, description="Top fundamental strengths")
+    risks: List[str] = Field(default_factory=list, description="Top fundamental risks")
+
+
+class FundamentalAnalysis(BaseModel):
+    """Multi-year fundamental analysis and long-term investment diagnosis."""
+    scorecard: FundamentalScorecard
+    verdict: FundamentalVerdict
+    key_metrics: Dict[str, Any] = Field(default_factory=dict)
+    moat_assessment: str = Field(..., description="Economic moat assessment")
+    proceeds_utilization_quality: str = Field(..., description="IPO proceeds utilization quality")
+
+
 class DataQualityReport(BaseModel):
     """Data quality and completeness audit."""
     source_count: int = Field(..., description="Number of independent verified data sources consulted")
@@ -142,6 +172,7 @@ class IPOAnalysisResponse(BaseModel):
     top_negative_factors: List[Dict[str, Any]] = Field(..., description="Top negative contributing SHAP features")
     grouped_driver_impacts: Dict[str, Any] = Field(..., description="Grouped SHAP impacts (GMP, Scale, Sentiment)")
     risk_assessment: RiskAssessment = Field(..., description="Financial solvency, valuation, and volatility risk audit")
+    fundamental_analysis: Optional[FundamentalAnalysis] = Field(None, description="Long-term fundamental scorecard and holding verdict")
     data_quality: DataQualityReport = Field(..., description="Feature completeness and quality audit")
     temporal_validation: TemporalValidationReport = Field(..., description="Strict ex-ante timestamp verification results")
     model_information: Dict[str, Any] = Field(..., description="Underlying model registry versions and benchmark metrics")

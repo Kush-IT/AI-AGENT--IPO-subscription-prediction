@@ -104,6 +104,7 @@ class UpcomingIPOForecast(IPOIntelligenceCard):
     top_positive_factors: List[Dict[str, Any]] = Field(default_factory=list, description="Top positive SHAP drivers")
     top_negative_factors: List[Dict[str, Any]] = Field(default_factory=list, description="Top negative SHAP drivers")
     prediction_status: str = Field("PREDICTED_EX_ANTE", description="Forecast status")
+    fundamental_analysis: Optional[Dict[str, Any]] = Field(None, description="Long-term fundamental scorecard and holding verdict")
     data_sources: List[Dict[str, Any]] = Field(default_factory=list, description="Sourced data provenance")
     live_subscription_multiple: Optional[float] = Field(None, description="Current live subscription multiple if actively open")
     exchange_status: Optional[str] = Field(None, description="Exchange status (e.g. Active, Upcoming)")
@@ -149,6 +150,7 @@ class IPODeepDiveResponse(BaseModel):
     timeline: List[Dict[str, Any]] = Field(default_factory=list, description="Chronological milestone events")
     forecast: Optional[UpcomingIPOForecast] = Field(None, description="Forecast details if upcoming")
     past_result: Optional[PastIPOResult] = Field(None, description="Performance details if closed")
+    fundamental_analysis: Optional[Dict[str, Any]] = Field(None, description="Long-term fundamental scorecard and holding verdict")
     feature_snapshot: Optional[Dict[str, Any]] = Field(None, description="Canonical 45-feature vector if captured")
     source_provenance: List[Dict[str, Any]] = Field(default_factory=list, description="Audit provenance log")
 

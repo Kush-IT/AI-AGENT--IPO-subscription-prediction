@@ -15,6 +15,7 @@ import {
   TrendingUp,
   FileCode2,
   Scale,
+  Compass,
 } from 'lucide-react';
 
 export const ModelPrediction: React.FC = () => {
@@ -112,12 +113,18 @@ export const ModelPrediction: React.FC = () => {
     },
     {
       step: '10',
+      title: 'Fundamental Analysis Agent (Long-Term Investment)',
+      desc: 'Evaluates 4 pillars (Profitability, Solvency, Growth, Valuation), computes 100-point scorecard & Piotroski F-score proxy, and delivers dual-horizon investment verdicts (Listing Pop vs 1-3+ Year Holding).',
+      icon: Compass,
+    },
+    {
+      step: '11',
       title: 'Monitoring/Evaluation Agent',
       desc: 'Tracks prospective drift, logs ex-ante predictions, and compares them against final exchange outcomes.',
       icon: TrendingUp,
     },
     {
-      step: '11',
+      step: '12',
       title: 'Final Report Agent (Final IPO Analysis)',
       desc: 'Optimal bidding category identification, composite risk scoring, confidence rating, and dashboard presentation.',
       icon: Brain,
